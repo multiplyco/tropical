@@ -119,13 +119,28 @@ test('observations coalesce, read the latest value, and revoke gone tokens', asy
   assert.equal(signals._watch.token, null)
 })
 
-test('an observation on another server asks the page to reopen', async () => {
+test('an observation on another server reopens the stream, and reports no dropped action', async () => {
   const b = browser(), signals = {_watch: {token: draftWatch()}}
   b.context.response = {status: 409, ok: false, headers: new Map([['Tropical-Reopen', 'true']])}
   b.run('watch', signals, {_watch: signals._watch}, watchConfig)
   await b.tick()
-  assert.deepEqual(b.events, ['tropical:reopen'])
+  assert.deepEqual(b.events, ['tropical:reopen-stream'])
   assert.equal(JSON.parse(b.requests[0].body).value, null)
+})
+
+test('the rebuilt tab\'s observation sends the value that reached another server', async () => {
+  const b = browser(), signals = {_cookie: {open: true}, _watch: {old: [['_cookie', 'open'], 0, true]}}
+  b.context.response = {status: 409, ok: false, headers: new Map([['Tropical-Reopen', 'true']])}
+  signals._cookie.open = false
+  b.run('watch', signals, {_cookie: {open: false}}, watchConfig)
+  await b.tick()
+  b.context.response = {status: 204, ok: true, headers: new Map()}
+  signals._watch.new = [['_cookie', 'open'], 0, true]
+  b.run('watch', signals, {_watch: {new: signals._watch.new}}, watchConfig)
+  await b.tick()
+  assert.equal(b.requests.length, 2)
+  assert.equal(b.requests[1].headers['Tropical-Action'], 'new')
+  assert.equal(JSON.parse(b.requests[1].body).value, false)
 })
 
 test('forget removes storage and restores the default before navigation', async () => {

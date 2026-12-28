@@ -233,10 +233,30 @@ for (const command of ['hello', 'ready']) {
   })
 }
 
-test('SSE reopen resumes an unchanged descriptor without a DOM mutation', async () => {
-  const b = browser(), opened = [], c = b.mount({getAttribute: () => JSON.stringify(descriptor('one'))}, {open: ctx => { opened.push(ctx); return empty() }})
-  await b.open(); b.window.dispatchEvent(new CustomEvent('tropical:reopen')); await b.retry(); await b.open()
-  assert.equal(c.state, 'open'); assert.equal(opened.length, 1); await c.dispose(); assert.equal(b.observers[0].disconnected, true)
+for (const event of ['tropical:reopen', 'tropical:reopen-stream']) {
+  test(`${event} resumes an unchanged descriptor without a DOM mutation`, async () => {
+    const b = browser(), opened = [], c = b.mount({getAttribute: () => JSON.stringify(descriptor('one'))}, {open: ctx => { opened.push(ctx); return empty() }})
+    await b.open(); b.window.dispatchEvent(new CustomEvent(event)); assert.equal(c.state, 'recovering')
+    await b.retry(); await b.open()
+    assert.equal(c.state, 'open'); assert.equal(opened.length, 1); await c.dispose(); assert.equal(b.observers[0].disconnected, true)
+    b.window.dispatchEvent(new CustomEvent(event)); assert.equal(c.state, 'closed', 'disposed, it no longer listens')
+    assert.equal(b.timers.size, 0)
+  })
+}
+
+test('a missing session reopens the stream once for all channels, and reports no dropped action', async () => {
+  let missing = false
+  const b = browser(async () => missing ? {status: 409, headers: new Map([['Tropical-Reopen', 'true']])} : {status: 204, headers: new Map()})
+  const events = []
+  for (const type of ['tropical:reopen', 'tropical:reopen-stream']) b.window.addEventListener(type, () => events.push(type))
+  const channels = ['one', 'two'].map(token => b.connect(descriptor(token), {open: empty}))
+  await flush(); for (const s of b.sockets) s.open(); await flush()
+  assert.deepEqual(channels.map(c => c.state), ['open', 'open'])
+  missing = true; for (const s of [...b.sockets]) s.drop()
+  await b.retry(); await b.retry()
+  assert.deepEqual(channels.map(c => c.state), ['recovering', 'recovering'])
+  assert.deepEqual(events, ['tropical:reopen-stream'])
+  for (const c of channels) await c.dispose()
 })
 
 test('server migration uses a new descriptor and explicitly resets the application', async () => {

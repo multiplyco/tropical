@@ -119,7 +119,9 @@ An action that reaches a server without the tab's session, as when a balancer's 
 page reopens its stream there ([Serving pages](serving.md#running-it)). A form still shows what the user typed, so a
 dropped Save looks like one that worked: say that it didn't. The page dispatches `tropical:reopen` on `window` as it
 reopens, and for nothing else, so a notice can follow it, shown by a signal, which survives the page's rebuild where an
-element a script adds to an island doesn't:
+element a script adds to an island doesn't. A stream reopened with no action dropped, as for a
+[channel](channels.md#delivery-and-continuity), has an event of its own, `tropical:reopen-stream`, which needs no
+notice:
 
 ```clojure
 [:div {:data-on:tropical:reopen__window "$_dropped = true" :data-show "$_dropped" :style "display: none"}

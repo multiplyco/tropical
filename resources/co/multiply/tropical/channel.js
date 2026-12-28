@@ -2,6 +2,8 @@
 // envelopes. Neither a write callback nor a socket close acknowledges a message.
 const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8', {fatal: true})
+// The events that reopen the page's stream: for a dropped action, and for none.
+const reopening = ['tropical:reopen', 'tropical:reopen-stream']
 const integer = n => Number.isSafeInteger(n) && n >= 0
 const uuid = s => typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)
 const deferred = () => {
@@ -313,7 +315,9 @@ export function connect(descriptor, options = {}) {
       if (!current(l) || disposed) return
       if (response.status === 409 && response.headers.get('Tropical-Reopen')) {
         terminateLink(l)
-        if (!recovery) window.dispatchEvent(new CustomEvent('tropical:reopen'))
+        // Not `tropical:reopen`, on which an app says that an action was
+        // dropped: the application learns of a lost generation by `open`.
+        if (!recovery) window.dispatchEvent(new CustomEvent('tropical:reopen-stream'))
         else schedule({reason: 'Session rebuilding'})
         return
       }
@@ -359,7 +363,7 @@ export function connect(descriptor, options = {}) {
   }
   const onHide = () => { paused = true; clearRecovery(); clearRetry(); terminateLink(link); notify('paused') }
   const onShow = () => { if (paused) { paused = false; void start() } }
-  window.addEventListener('tropical:reopen', onReopen)
+  for (const type of reopening) window.addEventListener(type, onReopen)
   window.addEventListener('pagehide', onHide)
   window.addEventListener('pageshow', onShow)
   queueMicrotask(start)
@@ -377,7 +381,7 @@ export function connect(descriptor, options = {}) {
     dispose() {
       if (disposed) return generation?.finished.promise ?? Promise.resolve()
       disposed = true; clearRetry(); clearRecovery()
-      window.removeEventListener('tropical:reopen', onReopen)
+      for (const type of reopening) window.removeEventListener(type, onReopen)
       window.removeEventListener('pagehide', onHide)
       window.removeEventListener('pageshow', onShow)
       // Keep the current socket only to acknowledge and flush already accepted

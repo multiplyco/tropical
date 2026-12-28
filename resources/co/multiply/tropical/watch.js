@@ -44,7 +44,9 @@ function watchSignals($, patch, {globalName}) {
         if (state.sequences[token] !== sequence) return;
         if (response.headers.has('Tropical-Reopen')) {
           state.sent[token] = null;
-          dispatchEvent(new CustomEvent('tropical:reopen'));
+          /* Not `tropical:reopen`, on which an app says that an action was dropped: the rebuilt tab's own watch
+             sends the value. */
+          dispatchEvent(new CustomEvent('tropical:reopen-stream'));
         } else if (response.status === 403 || response.status === 404) {
           delete state.sent[token];
           delete state.sequences[token];

@@ -162,7 +162,9 @@
     "@get(location.href, {headers: {'Tropical-Tab': '" tab "', 'Tropical-Load': load"
     (when revision (str ", 'Tropical-Revision': '" revision "'")) "}, "
     "retry: 'always', requestCancellation: stream" (when open-when-hidden ", openWhenHidden: true") "})}; "
-    "addEventListener('tropical:reopen', open); "
+    ;; The first says that an action was dropped too, which an app tells its
+    ;; user; the second, from tropical's own scripts, that nothing was.
+    "addEventListener('tropical:reopen', open); addEventListener('tropical:reopen-stream', open); "
     ;; Leaving a page hides it, where Datastar closes the stream, unless it
     ;; is kept open; showing it again, as the back/forward cache restores it,
     ;; reopens it. Kept open, the stream is cancelled as the page is left
@@ -193,7 +195,10 @@
   load: the answer to an action that reached a server without the tab's
   session dispatches it, so the stream follows the action there. Nothing else
   does, so an app listens for it to say that an action was dropped, as
-  `data-on:tropical:reopen__window`.
+  `data-on:tropical:reopen__window`. Where nothing was dropped, as when a
+  channel or a browser observation finds the session gone and carries on in
+  the rebuilt tab, the page dispatches `tropical:reopen-stream` instead, which
+  only reopens the stream.
 
   `mount` renders it into the element the app mounts in, with the app's own
   `:open-when-hidden`. For a page of its own making, `opts`:

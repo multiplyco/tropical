@@ -93,3 +93,4 @@ same sitting rather than across entries.
 - 2026-10-28: [Channel protocol review](2026-10-28-channel-protocol-review.md)
 - 2026-10-29: [Serializing the channel test client's writes](2026-10-29-channel-test-client-writes.md)
 - 2026-10-29: [Duplex channel endpoints](2026-10-29-duplex-channel-endpoints.md)
+- 2026-12-28: [A reopen with nothing dropped](2026-12-28-a-reopen-with-nothing-dropped.md)

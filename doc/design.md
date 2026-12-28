@@ -254,9 +254,12 @@ Atoms remain the user-facing state: `RefSignal` gives each atom one watch, howev
   already brings that page up to date. A reopen happens only on a click, so it can't loop as a reload could; without
   any stickiness each click is dropped, and logged. A form still shows what was typed after a dropped Save, which
   looks like a save that worked, so the event that reopens the stream is the app's too: it fires for a dropped
-  request and nothing else, and the app says so. It carries no detail, since the server that dropped the action
-  doesn't know its token, so it can't say which action it was. A rebuild keeps what the browser holds, and loses
-  what the first server held in memory, which is why stickiness that lasts matters more than this.
+  request and nothing else, and the app says so. Tropical's own scripts reopen the stream with nothing dropped too: a
+  channel, whose component resynchronizes, and a browser observation, whose value the rebuilt tab sends. They dispatch
+  another event, `tropical:reopen-stream`. A detail on the one event would leave each app to filter it, and an app that
+  didn't would report a failure after every restart. `tropical:reopen` carries no detail, since the server that dropped
+  the action doesn't know its token, so it can't say which action it was. A rebuild keeps what the browser holds, and
+  loses what the first server held in memory, which is why stickiness that lasts matters more than this.
 - **Streams can end at an age, for stickiness that lapses.** `:stream-max-ms` ends each stream after that long, and
   Datastar reconnects it at once to the same session, as the same page load. The reconnect passes the balancer while
   the tab is open, so a cookie whose life each request extends doesn't lapse under it. One whose life counts from

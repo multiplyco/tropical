@@ -107,7 +107,8 @@
       (let [resp (datastar)]
         (is (= 200 (:status resp)))
         (is (str/includes? (get-in resp [:headers "Content-Type"]) "text/event-stream"))
-        (is (str/includes? (:body resp) "tropical:reopen") "Datastar's request: events that reopen the page's stream"))
+        (is (str/includes? (:body resp) "'tropical:reopen'")
+          "Datastar's request: events that reopen the page's stream, and say that the action was dropped"))
       (let [resp (act token "alice")]
         (is (= 409 (:status resp)))
         (is (some? (get-in resp [:headers "Tropical-Reopen"])) "a script's: a header it reopens the stream on")))
@@ -325,7 +326,8 @@
 
 (deftest a-stream-reopens-as-the-same-page-load
   (doseq [init [(ring/stream-init (str (random-uuid))) (ring/stream-init (str (random-uuid)) {:open-when-hidden true})]]
-    (is (str/includes? init "addEventListener('tropical:reopen', open)"))
+    (is (str/includes? init "addEventListener('tropical:reopen', open)") "for a dropped action")
+    (is (str/includes? init "addEventListener('tropical:reopen-stream', open)") "for a script that dropped none")
     (is (str/includes? init "'Tropical-Load': load") "with the load's id, made once")
     (is (= 1 (count (re-seq #"Math\.random" init))))
     (is (str/includes? init "stream && stream.abort()") "the stream before it ends")))

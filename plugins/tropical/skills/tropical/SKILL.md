@@ -328,12 +328,12 @@ Traffic and status do not render islands. See `doc/channels.md` for lifetimes, l
 - **Sticky sessions** behind a balancer: a tab's stream and its actions must reach the server holding its session. An
   action that reaches another server makes the page reopen its stream there, which rebuilds the tab; the page keeps
   its signals, and the click is dropped. Tell the user: `data-on:tropical:reopen__window` fires for a dropped action
-  only; show a notice by a signal. A rebuild keeps the browser's state, not the first server's memory (`use-state`,
-  in-memory shared state, the app's own). Stickiness with a fixed life lapses under an idle tab: make it last hours,
-  or set `:stream-max-ms` under it. The second works only if each request extends the cookie's life; a balancer that
-  counts it from when it first set the cookie, even setting it again on each response, lapses under a busy tab too. A
-  script posting with `use-token` dispatches `tropical:reopen` on `window` when the answer has a `Tropical-Reopen`
-  header.
+  only (a channel's recovery fires `tropical:reopen-stream`, which needs no notice); show a notice by a signal. A
+  rebuild keeps the browser's state, not the first server's memory (`use-state`, in-memory shared state, the app's
+  own). Stickiness with a fixed life lapses under an idle tab: make it last hours, or set `:stream-max-ms` under it.
+  The second works only if each request extends the cookie's life; a balancer that counts it from when it first set the
+  cookie, even setting it again on each response, lapses under a busy tab too. A script posting with `use-token`
+  dispatches `tropical:reopen` on `window` when the answer has a `Tropical-Reopen` header.
 - **A deploy that changes the page's head.** A tab rebuilt after a deploy keeps the head its page loaded: the engine,
   the stylesheet. Give the app `:revision`, `(fn [request] revision)`, naming what the head loads, such as a digest of
   its fingerprinted URLs, and a page whose stream reaches a server that names another reloads. Tropical covers its own

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- `tropical:reopen` again fires for a dropped action and nothing else. A channel whose session was gone, as after a
+  restart, dispatched it too, so an app's notice said that something didn't go through when nothing was dropped. So
+  did a browser observation (`cookie/observe`, `storage/observe`), whose value the rebuilt tab sends anyway. Both now
+  dispatch `tropical:reopen-stream`, which only reopens the stream. An app that shows the notice as the Actions guide
+  does needs no change.
+
 ## 0.9.0 - 2026-10-30
 
 - Island-owned bidirectional channels (`co.multiply.tropical.channel/use-channel`) with opaque text and binary

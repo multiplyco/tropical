@@ -150,6 +150,10 @@ it; a hidden tab's channel remains active.
   closes, and its processing task must finish before the new callback runs with `:continuity-lost`. In the browser,
   accepted input drains and `close` finishes before its new `open` callback. Old outgoing bytes are discarded and
   never cross into the new generation. The app resynchronizes its retained document with fresh peer state.
+- A channel that finds its session gone, as after a restart, reopens the page's stream by `tropical:reopen-stream` on
+  `window`. It isn't `tropical:reopen`, on which an app says that an action was dropped
+  ([Actions](actions.md#a-dropped-action)): what a channel lost, the component learns by `continuity-lost`, and its
+  connection by `status`.
 
 These buffers and counters are in memory. This supplies continuity through transport interruptions while the
 logical state is retained. Process loss, browser destruction or expiration can require a reset. Surviving backend
