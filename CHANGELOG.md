@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1 - 2026-12-28
 
 - `tropical:reopen` again fires for a dropped action and nothing else. A channel whose session was gone, as after a
   restart, dispatched it too, so an app's notice said that something didn't go through when nothing was dropped. So
